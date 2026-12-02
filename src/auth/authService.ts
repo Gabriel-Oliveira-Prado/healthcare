@@ -28,7 +28,7 @@ export async function login(email:string,password:string):Promise<User>{
 }
 export async function refreshSession():Promise<User|null>{ try{const user=(await api<{user:User}>('/api/me')).user;cache(user);return user}catch{cache(null);return null} }
 export async function logout():Promise<void>{try{await api('/api/logout',{})}finally{cache(null)}}
-export async function requestPasswordReset(email:string):Promise<void>{const normalized=normalizeEmail(email),error=validateEmail(normalized);if(error)throw new AuthError(error,'email');await api('/api/forgot-password',{email:normalized})}
+export async function requestPasswordReset(email:string):Promise<string|null>{const normalized=normalizeEmail(email),error=validateEmail(normalized);if(error)throw new AuthError(error,'email');const result=await api<{demoCode?:string}>('/api/forgot-password',{email:normalized});return result.demoCode??null}
 export async function resetPassword(input:{email:string;code:string;newPassword:string}):Promise<void>{
  const ce=validateRecoveryCode(input.code),pe=validatePassword(input.newPassword);if(ce)throw new AuthError(ce,'code');if(pe)throw new AuthError(pe,'password')
  await api('/api/reset-password',{email:normalizeEmail(input.email),code:input.code.trim(),newPassword:input.newPassword})
