@@ -50,9 +50,13 @@ test('cadastro, login, sessão, logoff e endpoints de recuperação', async () =
     assert.equal((await request('/api/me', undefined, login.cookie)).status, 401)
 
     assert.equal((await request('/api/forgot-password', { email: 'inexistente@exemplo.com' })).status, 200)
-    const noMailConfig = await request('/api/forgot-password', { email: 'teste@exemplo.com' })
-    assert.equal(noMailConfig.status, 503)
-    assert.match(noMailConfig.data.error, /configuração do serviço de e-mail/)
+    const demo = await request('/api/forgot-password', { email: 'teste@exemplo.com' })
+    assert.equal(demo.status, 200)
+    assert.match(demo.data.demoCode, /^\d{6}$/)
+    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code: '000000', newPassword: 'nova-senha-456' })).status, 400)
+    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code: demo.data.demoCode, newPassword: 'nova-senha-456' })).status, 200)
+    assert.equal((await request('/api/me', undefined, login.cookie)).status, 401)
+    assert.equal((await request('/api/login', { email: 'teste@exemplo.com', password: 'nova-senha-456' })).status, 200)
 
     const stored = await readFile(dataFile, 'utf8')
     assert.equal(stored.includes('senha-segura-123'), false)

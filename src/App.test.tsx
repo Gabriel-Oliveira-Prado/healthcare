@@ -34,7 +34,7 @@ beforeEach(() => {
       session = null; data = { ok: true }
     } else if (path === '/api/forgot-password') {
       recovery = users.some(user => user.email === body.email) ? { email: body.email, code: '123456' } : null
-      data = { ok: true }
+      data = { ok: true, ...(recovery ? { demoCode: recovery.code } : {}) }
     } else if (path === '/api/reset-password') {
       if (!recovery || recovery.email !== body.email || recovery.code !== body.code) {
         status = 400; data = { error: 'Código incorreto ou expirado.' }
@@ -69,7 +69,7 @@ describe('fluxo de acesso', () => {
     await go('#/campanhas'); await hashIs('#/login')
     await screen.findByText('Faça login para acessar essa página.')
     await login(user); await hashIs('#/campanhas')
-    expect(await screen.findByText('Olá, Maria')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Campanhas e avisos' })).toBeTruthy()
   })
   it('cadastro mostra erros de validação e não cria a conta', async () => {
     const user = userEvent.setup(); render(<App />); await go('#/register')
@@ -104,7 +104,7 @@ describe('fluxo de acesso', () => {
     const user = userEvent.setup(); render(<App />); await register(user); await go('#/forgot')
     await user.type(await screen.findByLabelText('E-mail cadastrado'), 'maria@exemplo.com')
     await user.click(screen.getByRole('button', { name: 'Enviar código' }))
-    await screen.findByText(/enviamos um código/)
+    await screen.findByText(/Modo demonstrativo local/)
     await user.type(screen.getByLabelText('Código de recuperação'), '123456')
     await user.type(screen.getByLabelText('Nova senha'), 'novasenha9')
     await user.type(screen.getByLabelText('Confirmar nova senha'), 'novasenha9')

@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-O comando inicia o front-end Vite em `http://localhost:5173` e a API em `http://127.0.0.1:3001`. A API é necessária para cadastro, login e recuperação de senha.
+O comando inicia o front-end Vite em `http://localhost:5173` e a API em `http://127.0.0.1:3001`. A API é necessária para cadastro, login e recuperação de senha. Sem configuração de e-mail, o servidor local em modo de desenvolvimento mostra o código de recuperação na interface para a demonstração da sprint. Esse modo não fica disponível com `NODE_ENV=production` ou quando a API é exposta fora do host local.
 
 ## Configurar o envio de e-mail
 
@@ -58,7 +58,7 @@ export EMAIL_FROM="Healthcare <no-reply@seudominio.com>"
 npm run dev
 ```
 
-Use como `EMAIL_FROM` um remetente permitido pelo domínio verificado no Resend. **Não coloque a API Key no código, no front-end ou no GitHub.** Sem essas duas variáveis, a API informa que o envio não está configurado e não finge que o e-mail foi enviado.
+Use como `EMAIL_FROM` um remetente permitido pelo domínio verificado no Resend. **Não coloque a API Key no código, no front-end ou no GitHub.** Sem essas duas variáveis, a recuperação é demonstrativa somente no servidor local de desenvolvimento; em produção a API informa que o envio não está configurado.
 
 O endpoint de recuperação responde da mesma forma para e-mails cadastrados e não cadastrados, para não revelar quais contas existem. Se o endereço estiver cadastrado, o código é enviado por e-mail. Confira também a pasta de spam.
 

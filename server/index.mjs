@@ -147,9 +147,10 @@ async function api(request, response, path) {
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
     const codeHash = await hashSecret(code)
     try {
-      await sendRecoveryEmail(user, code)
+      const demo = process.env.NODE_ENV !== 'production' && !process.env.RESEND_API_KEY && !process.env.EMAIL_FROM && ['127.0.0.1', 'localhost'].includes(process.env.HOST || '127.0.0.1')
+      if (!demo) await sendRecoveryEmail(user, code)
       resets.set(email, { codeHash, expires: Date.now() + resetAge, attempts: 0 })
-      return json(response, 200, { ok: true })
+      return json(response, 200, demo ? { ok: true, demoCode: code } : { ok: true })
     } catch (error) {
       console.error('Falha ao enviar e-mail de recuperação:', error.message)
       return json(response, 503, { error: 'Não foi possível enviar o e-mail de recuperação. Verifique a configuração do serviço de e-mail e tente novamente.' })
