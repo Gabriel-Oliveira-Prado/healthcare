@@ -1,160 +1,67 @@
-
-import { useState } from "react";
-import {
-  healthCategories,
-  type HealthCategoryId,
-} from "../../data/healthContent";
-import "./health.css";
+import { useState } from 'react'
+import { healthCategories, type HealthCategoryId } from '../../data/healthContent'
+import '../../components/service-topics.css'
+import './health.css'
 
 export default function HealthContent() {
-  const [selectedCategory, setSelectedCategory] =
-    useState<HealthCategoryId | null>(null);
-
-  const category = healthCategories.find(
-    (item) => item.id === selectedCategory
-  );
+  const [selectedId, setSelectedId] = useState<HealthCategoryId | null>(null)
+  const category = healthCategories.find(item => item.id === selectedId)
 
   return (
-    <div className="portal-page health-page">
-      <div className="portal-page-heading">
-        <span className="portal-eyebrow">EDUCAÇÃO EM SAÚDE</span>
-        <h1>Conteúdos de Saúde</h1>
-        <p>
-          Informações e orientações para ajudar você a cuidar melhor da sua saúde.
-        </p>
-      </div>
-
-      {!category && (
-        <section className="health-intro portal-panel">
-          <div>
-            <span className="health-intro-label">
-              INFORMAÇÃO E PREVENÇÃO
-            </span>
-            <h2>Conhecimento também é cuidado.</h2>
-            <p>
-              Explore conteúdos sobre hábitos saudáveis, bem-estar e prevenção.
-              Encontre informações organizadas para diferentes áreas da saúde.
-            </p>
-          </div>
-          <i className="bi bi-heart-pulse" aria-hidden="true" />
-        </section>
+    <div className="service-directory">
+      {category && (
+        <button className="reading-back" onClick={() => setSelectedId(null)}>
+          <i className="bi bi-arrow-left" aria-hidden="true" /> Todos os conteúdos
+        </button>
       )}
+      <header className="directory-heading">
+        {category && <i className={`bi ${category.icon} free-icon tone-${category.tone} reading-topic-symbol`} aria-hidden="true" />}
+        <h1>{category?.title ?? 'Conteúdos de Saúde'}</h1>
+        <p>{category?.description ?? 'Escolha um tema para consultar os materiais da biblioteca.'}</p>
+      </header>
 
-      {!category ? (
-        <section className="health-section">
-          <div className="health-section-heading">
-            <div>
-              <span className="portal-eyebrow">EXPLORE</span>
-              <h2>Áreas de conhecimento</h2>
-              <p>Selecione uma categoria para acessar seus conteúdos.</p>
-            </div>
-          </div>
-
-          <div className="row g-3">
-            {healthCategories.map((item) => (
-              <div className="col-sm-6 col-xl-3" key={item.id}>
-                <button
-                  type="button"
-                  className="health-category-card"
-                  onClick={() => setSelectedCategory(item.id)}
-                >
-                  <span className={`health-category-icon ${item.tone}`}>
-                    <i className={`bi ${item.icon}`} aria-hidden="true" />
-                  </span>
-
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-
-                  <span className="health-card-link">
-                    Explorar conteúdos
-                    <i className="bi bi-arrow-right" aria-hidden="true" />
-                  </span>
-                </button>
-              </div>
+      {category ? (
+        <>
+          <div className="reading-articles">
+            {category.articles.map(article => (
+              <article key={article.id} className="reading-article">
+                <small><i className="bi bi-clock" aria-hidden="true" /> {article.readingTime}</small>
+                <h2 className="reading-title">{article.title}</h2>
+                <p className="reading-description">{article.description}</p>
+                <ul className="reading-tags" aria-label="Assuntos">
+                  {article.tags.map(tag => <li key={tag}>{tag}</li>)}
+                </ul>
+              </article>
             ))}
           </div>
-        </section>
-      ) : (
-        <>
-          <button
-            type="button"
-            className="health-back-link"
-            onClick={() => setSelectedCategory(null)}
-          >
-            <i className="bi bi-arrow-left" aria-hidden="true" />
-            Voltar aos conteúdos
-          </button>
-
-          <section className="health-category-banner portal-panel">
-            <span className={`health-category-icon ${category.tone}`}>
-              <i className={`bi ${category.icon}`} aria-hidden="true" />
-            </span>
+          <section className="reading-related">
+            <h2>Outros temas</h2>
             <div>
-              <h2>Explore esta categoria</h2>
-              <p>
-                Confira os materiais disponíveis e conheça mais sobre este tema.
-              </p>
-            </div>
-          </section>
-
-          <section className="health-section">
-            <div className="health-section-heading">
-              <div>
-                <span className="portal-eyebrow">BIBLIOTECA DE CONTEÚDOS</span>
-                <h2>{category.title}</h2>
-                <p>
-                  {category.articles.length} conteúdos disponíveis
-                </p>
-              </div>
-            </div>
-
-            <div className="row g-3">
-              {category.articles.map((article) => (
-                <div className="col-md-6" key={article.id}>
-                  <article className="health-article-card">
-                    <span className="health-article-category">
-                      {category.title}
-                    </span>
-
-                    <h3>{article.title}</h3>
-                    <p>{article.description}</p>
-
-                    <div className="health-article-footer">
-                      <div className="topic-tags">
-                        {article.tags.map((tag) => (
-                          <span key={tag}>{tag}</span>
-                        ))}
-                      </div>
-
-                      <span className="health-reading-time">
-                        <i className="bi bi-clock" aria-hidden="true" />
-                        {article.readingTime}
-                      </span>
-                    </div>
-                  </article>
-                </div>
+              {healthCategories.filter(item => item.id !== category.id).map(item => (
+                <button key={item.id} onClick={() => setSelectedId(item.id)}>{item.title}</button>
               ))}
             </div>
           </section>
-
-          <section className="health-other-categories">
-            <h2>Conheça outras áreas</h2>
-            <div className="topic-tags">
-              {healthCategories
-                .filter((item) => item.id !== category.id)
-                .map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    onClick={() => setSelectedCategory(item.id)}
-                  >
-                    {item.title}
-                  </button>
-                ))}
-            </div>
-          </section>
         </>
+      ) : (
+        <div className="reading-shelf">
+          {healthCategories.map(item => (
+            <button
+              type="button"
+              className={`reading-topic tone-${item.tone}`}
+              key={item.id}
+              onClick={() => setSelectedId(item.id)}
+            >
+              <i className={`bi ${item.icon} free-icon`} aria-hidden="true" />
+              <span className="reading-topic-copy">
+                <strong className="reading-title">{item.title}</strong>
+                <span className="reading-description">{item.description}</span>
+              </span>
+              <i className="bi bi-arrow-right reading-arrow" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
       )}
     </div>
-  );
+  )
 }
