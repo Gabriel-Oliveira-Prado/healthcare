@@ -1,11 +1,30 @@
+import ServiceTopics from '../components/ServiceTopics'
+
 const topics = [
-  { icon: 'bi-plus-square', category: 'PRIMEIROS SOCORROS', title: 'Orientações para situações urgentes', description: 'Um espaço para conteúdos introdutórios e caminhos para encontrar atendimento quando necessário.', tags: ['Como se preparar', 'Quando pedir ajuda'], tone: 'green' },
-  { icon: 'bi-chat-heart', category: 'SAÚDE MENTAL', title: 'Cuidar da mente também importa', description: 'Conteúdos de acolhimento e informações sobre onde buscar apoio profissional.', tags: ['Acolhimento', 'Rede de apoio'], tone: 'purple' },
+  {
+    title: 'Primeiros socorros',
+    description: 'Conheça os locais de atendimento da sua região e saiba onde buscar ajuda.',
+    icon: 'bi-bandaid',
+    tone: 'green',
+    href: '#/unidades',
+    action: 'Encontrar atendimento',
+  },
+  {
+    title: 'Saúde mental',
+    description: 'Explore os materiais sobre bem-estar emocional e acolhimento na biblioteca de saúde.',
+    icon: 'bi-chat-heart',
+    tone: 'purple',
+    href: '#/conteudos',
+    action: 'Consultar a biblioteca',
+  },
 ]
 
 export default function Guidance() {
-  return <div className="portal-page">
-    <div className="portal-page-heading"><span className="portal-eyebrow">ORIENTAÇÃO E CUIDADO</span><h1>Orientações de Saúde</h1><p>Escolha um tema para explorar informações introdutórias.</p></div>
-    <div className="row g-3">{topics.map(topic => <div className="col-lg-6" key={topic.title}><article className="guidance-topic"><span className={`guidance-topic-icon ${topic.tone}`}><i className={`bi ${topic.icon}`} aria-hidden="true" /></span><span className="notice-category">{topic.category}</span><h2>{topic.title}</h2><p>{topic.description}</p><div className="topic-tags">{topic.tags.map(tag => <span key={tag}>{tag}</span>)}</div></article></div>)}</div>
-  </div>
+  return (
+    <ServiceTopics
+      title="Orientações de Saúde"
+      intro="Encontre orientação para o dia a dia e caminhos para buscar atendimento."
+      topics={topics}
+    />
+  )
 }
