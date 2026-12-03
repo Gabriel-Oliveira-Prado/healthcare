@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import AuthLayout from '../../components/AuthLayout'
 import FormField from '../../components/FormField'
 import { useAuth } from '../../auth/AuthContext'
@@ -17,7 +18,7 @@ export default function Login() {
     event.preventDefault(); setFormError('')
     if (!form.validateAll()) return
     setBusy(true)
-    try { await login(form.values.email, form.values.password) } // o redirecionamento acontece em PublicOnlyRoute
+    try { await login(form.values.email, form.values.password) }
     catch (error) { setFormError(error instanceof Error ? error.message : 'Não foi possível entrar.'); setBusy(false) }
   }
 
@@ -26,10 +27,10 @@ export default function Login() {
     <form onSubmit={submit} noValidate>
       <FormField id="login-email" label="E-mail" type="email" placeholder="seuemail@exemplo.com" autoComplete="email" value={form.values.email} error={form.errorOf('email')} onChange={value => form.change('email', value)} onBlur={() => form.blur('email')} disabled={busy} />
       <FormField id="login-password" label="Senha" type="password" placeholder="Digite sua senha" autoComplete="current-password" value={form.values.password} error={form.errorOf('password')} onChange={value => form.change('password', value)} onBlur={() => form.blur('password')} disabled={busy} />
-      <div className="text-end mb-4"><a className="text-link" href="#/forgot">Esqueci minha senha</a></div>
+      <div className="text-end mb-4"><Link className="text-link" to="/forgot">Esqueci minha senha</Link></div>
       {formError && <div className="alert alert-danger py-2" role="alert">{formError}</div>}
       <button className="btn btn-accent w-100" type="submit" disabled={busy}>{busy ? 'Entrando...' : 'Entrar'}</button>
     </form>
-    <p className="form-bottom">Ainda não tem uma conta? <a href="#/register">Cadastre-se</a></p>
+    <p className="form-bottom">Ainda não tem uma conta? <Link to="/register">Cadastre-se</Link></p>
   </AuthLayout>
 }

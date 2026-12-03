@@ -1,10 +1,14 @@
+import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { setLoginRedirect } from './router'
 
-const go = (hash: string) => act(() => { window.location.hash = hash })
+const go = (hash: string) => act(() => {
+  window.location.hash = hash
+  window.dispatchEvent(new PopStateEvent('popstate'))
+})
 const hashIs = (value: string) => waitFor(() => expect(window.location.hash).toBe(value))
 
 beforeEach(() => {
@@ -65,7 +69,7 @@ async function login(user: ReturnType<typeof userEvent.setup>, email = 'maria@ex
 
 describe('fluxo de acesso', () => {
   it('rota protegida sem sessão leva ao login, avisa e volta para a página depois do login', async () => {
-    const user = userEvent.setup(); render(<App />); await register(user)
+    const user = userEvent.setup(); render(<StrictMode><App /></StrictMode>); await register(user)
     await go('#/campanhas'); await hashIs('#/login')
     await screen.findByText('Faça login para acessar essa página.')
     await login(user); await hashIs('#/campanhas')

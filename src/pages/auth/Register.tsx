@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import AuthLayout from '../../components/AuthLayout'
 import FormField from '../../components/FormField'
 import PasswordRules from '../../components/PasswordRules'
@@ -33,7 +34,7 @@ export default function Register() {
 
   if (createdName) return <AuthLayout eyebrow="CADASTRO CONCLUÍDO" title="Conta criada!" description="Agora é só entrar com o e-mail e a senha que você cadastrou.">
     <div className="alert alert-success" role="status">Tudo certo, {createdName}. Sua conta foi criada com sucesso.</div>
-    <a className="btn btn-accent w-100" href="#/login">Ir para o login</a>
+    <Link className="btn btn-accent w-100" to="/login">Ir para o login</Link>
   </AuthLayout>
 
   return <AuthLayout eyebrow="NOVO CADASTRO" title="Crie sua conta" description="Cadastre-se para acessar o portal Healthcare.">
@@ -46,6 +47,6 @@ export default function Register() {
       {formError && <div className="alert alert-danger py-2" role="alert">{formError}</div>}
       <button className="btn btn-accent w-100 mt-2" type="submit" disabled={busy}>{busy ? 'Criando...' : 'Criar conta'}</button>
     </form>
-    <p className="form-bottom">Já tem uma conta? <a href="#/login">Entrar</a></p>
+    <p className="form-bottom">Já tem uma conta? <Link to="/login">Entrar</Link></p>
   </AuthLayout>
 }

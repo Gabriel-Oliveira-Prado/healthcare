@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Brand from '../components/Brand'
 import Home from './Home'
 import Appointments from './Appointments'
@@ -30,16 +31,16 @@ const screens = {
 export default function Portal({ page }: { page: PortalSection }) {
   const Screen = screens[page]
   return <div className="portal-shell">
-    <a className="portal-skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
+    <a className="portal-skip-link" href="#conteudo-principal" onClick={event => { event.preventDefault(); document.getElementById('conteudo-principal')?.focus() }}>Ir para o conteúdo</a>
     <aside className="portal-sidebar d-none d-lg-flex flex-column" aria-label="Menu do portal">
       <Brand light className="portal-sidebar-brand" />
       <p className="portal-sidebar-caption">PORTAL DE SAÚDE</p>
-      <nav className="portal-side-nav">{menu.map(item => <a key={item.id} href={`#/${item.id}`} className={page === item.id ? 'active' : ''} aria-current={page === item.id ? 'page' : undefined}><i className={`bi ${item.icon}`} aria-hidden="true" />{item.label}</a>)}</nav>
-      <div className="mt-auto px-2"><a href="#/logout" className="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2"><i className="bi bi-box-arrow-left" aria-hidden="true" /> Sair da conta</a></div>
+      <nav className="portal-side-nav">{menu.map(item => <Link key={item.id} to={`/${item.id}`} className={page === item.id ? 'active' : ''} aria-current={page === item.id ? 'page' : undefined}><i className={`bi ${item.icon}`} aria-hidden="true" />{item.label}</Link>)}</nav>
+      <div className="mt-auto px-2"><Link to="/logout" className="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2"><i className="bi bi-box-arrow-left" aria-hidden="true" /> Sair da conta</Link></div>
     </aside>
     <div className="portal-workspace">
-      <header className="portal-topbar"><div className="d-lg-none"><Brand /></div><span className="portal-topbar-title d-none d-lg-inline">Healthcare · Seu portal de saúde</span><a href="#/logout" className="portal-mobile-exit d-lg-none text-danger ms-auto" aria-label="Sair"><i className="bi bi-box-arrow-right" /></a></header>
-      <nav className="portal-mobile-nav d-lg-none" aria-label="Seções do portal">{menu.map(item => <a key={item.id} href={`#/${item.id}`} className={page === item.id ? 'active' : ''} aria-current={page === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
+      <header className="portal-topbar"><div className="d-lg-none"><Brand /></div><span className="portal-topbar-title d-none d-lg-inline">Healthcare · Seu portal de saúde</span><Link to="/logout" className="portal-mobile-exit d-lg-none text-danger ms-auto" aria-label="Sair"><i className="bi bi-box-arrow-right" /></Link></header>
+      <nav className="portal-mobile-nav d-lg-none" aria-label="Seções do portal">{menu.map(item => <Link key={item.id} to={`/${item.id}`} className={page === item.id ? 'active' : ''} aria-current={page === item.id ? 'page' : undefined}>{item.label}</Link>)}</nav>
       <main className="portal-main" id="conteudo-principal" tabIndex={-1}><Screen /></main>
       <footer className="portal-footer">© 2026 Healthcare.</footer>
     </div>
