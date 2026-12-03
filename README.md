@@ -13,8 +13,10 @@ O Healthcare reúne em uma interface serviços e informações básicas de saúd
 - Recuperação de senha com código numérico enviado ao e-mail cadastrado.
 - Código de recuperação com validade de 15 minutos, uso único e limite de cinco tentativas.
 - Logout e proteção de páginas privadas.
-- Conteúdo demonstrativo de agendamentos, campanhas e orientações.
-- Mapa de unidades, farmácias e hospitais com OpenStreetMap e Overpass API.
+- Agendamento demonstrativo de consulta ou exame com unidade fictícia, data futura, escolha de horário, confirmação e cancelamento. Cada conta tem sua própria agenda na aba atual, inclusive depois de recarregar.
+- Campanhas demonstrativas de vacinação e prevenção com filtro, detalhes e links para serviços e materiais relacionados.
+- Biblioteca com quatro temas e oito resumos. As orientações também levam à biblioteca ou ao mapa.
+- Mapa de unidades, farmácias e hospitais com pesquisa por nome e tipo. A busca ao vivo acompanha a área escolhida. Na região inicial, uma seleção de sete locais de Fortaleza permite explorar o mapa enquanto o serviço externo carrega ou está indisponível.
 
 ## Tecnologias
 
@@ -22,7 +24,7 @@ React 19, TypeScript, Vite, Bootstrap, Node.js (HTTP nativo), scrypt, cookies Ht
 
 ## Como executar
 
-Requer Node.js 22.9+ e npm.
+Para executar o projeto e os testes, use Node.js 22.22.2+ da série 22, 24.15+ da série 24 ou 26+, com npm.
 
 ```bash
 npm install
@@ -30,6 +32,29 @@ npm run dev
 ```
 
 O comando inicia o front-end Vite em `http://localhost:5173` e a API em `http://127.0.0.1:3001`. A API é necessária para cadastro, login e recuperação de senha. Sem configuração de e-mail, o servidor local em modo de desenvolvimento mostra o código de recuperação na interface para a demonstração da sprint. Esse modo não fica disponível com `NODE_ENV=production` ou quando a API é exposta fora do host local.
+
+## Versão de apresentação
+
+Para demonstrar a versão compilada em um computador com as dependências instaladas, execute os comandos abaixo e mantenha o terminal aberto.
+
+```bash
+npm run build
+npm start
+```
+
+Abra a [aplicação local](http://127.0.0.1:3001). O mesmo servidor entrega o portal e a API. Use uma conta fictícia para a apresentação. Para explorar a recuperação simulada, execute em localhost com as variáveis de e-mail vazias. A cópia de entrega está na [tag v1.0.0](https://github.com/Gabriel-Oliveira-Prado/healthcare/releases/tag/v1.0.0).
+
+### Telas do MVP
+
+![Agendamento de uma consulta com seleção de horário no desktop](docs/imagens/agendamento-desktop.png)
+
+| Campanha de prevenção no celular | Biblioteca de saúde no tablet |
+| --- | --- |
+| ![Filtro de campanhas e detalhes da ação](docs/imagens/campanhas-celular.png) | ![Categoria e materiais relacionados na biblioteca](docs/imagens/biblioteca-tablet.png) |
+
+### Integração do grupo
+
+A biblioteca de saúde, a navegação e o trabalho de responsividade das branches do grupo fazem parte da entrega. O histórico inclui a [biblioteca](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/3), a [responsividade](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/6), a [integração do React Router](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/7), os [agendamentos](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/8), a [pesquisa no mapa](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/9) e as [campanhas](https://github.com/Gabriel-Oliveira-Prado/healthcare/pull/10).
 
 ## Configurar o envio de e-mail
 
@@ -95,7 +120,7 @@ npm test
 npm run build
 ```
 
-O teste da API usa um Resend local simulado; ele não envia mensagens reais.
+Os testes de interface cobrem cadastro, login, recuperação, retorno à rota protegida, logout, reserva e cancelamento, campanhas, navegação na biblioteca e filtros do mapa. O teste da API usa um servidor de e-mail simulado. Na validação da entrega, os fluxos do tema também foram exercitados no Chrome a 390, 768 e 1440 pixels de largura, sem rolagem horizontal da página.
 
 ## Integrantes
 
@@ -108,4 +133,4 @@ Planejamento: [quadro do Trello](https://trello.com/b/KRnf6XEe/trabalho-uninassa
 
 ## Limites do MVP
 
-Os agendamentos, campanhas e orientações ainda são demonstrativos, sem integração com unidades de saúde. O mapa depende dos serviços públicos OpenStreetMap/Overpass e pode apresentar dados incompletos ou desatualizados. O projeto é acadêmico e não substitui sistemas de saúde ou atendimento profissional.
+Os agendamentos, campanhas e orientações ainda são demonstrativos, sem integração com unidades de saúde. Os horários são fictícios e a agenda é descartada ao encerrar a aba. As campanhas são exemplos acadêmicos. O mapa consulta o Overpass e depende de internet para os mosaicos e buscas ao vivo. A seleção local de Fortaleza contém dados de [© OpenStreetMap e colaboradores](https://www.openstreetmap.org/copyright), sob ODbL, obtidos em 03/12/2026 pela API de mapas v0.6. Os nomes e coordenadas podem mudar. O projeto é acadêmico e não substitui sistemas de saúde ou atendimento profissional.
