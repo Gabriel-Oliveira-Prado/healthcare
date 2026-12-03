@@ -94,3 +94,73 @@ img, video, canvas, svg { max-width: 100%; }
   .auth-form-wrap h1 { font-size: 27px; }
   .eyebrow { font-size: 10px; letter-spacing: 1.5px; }
 }
+
+
+/* Correções do layout de autenticação em telas menores */
+.auth-mobile-illustration {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .auth-mobile-illustration {
+    display: block;
+    width: 100%;
+    height: clamp(120px, 24vw, 190px);
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #143f48;
+  }
+
+  .auth-mobile-illustration img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .row.g-0.min-vh-100 {
+    min-height: 0 !important;
+  }
+
+  .auth-main {
+    min-height: 0 !important;
+  }
+
+  .auth-content {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    padding: 24px 0 28px !important;
+  }
+
+  .mobile-brand {
+    padding-bottom: 16px;
+  }
+
+  .auth-mobile-illustration {
+    height: clamp(115px, 31vw, 175px);
+  }
+
+  .auth-footer {
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .auth-main {
+    padding-top: 17px;
+    padding-bottom: 16px;
+  }
+
+  .auth-content {
+    padding-top: 22px !important;
+    padding-bottom: 22px !important;
+  }
+
+  .auth-mobile-illustration {
+    height: 132px;
+  }
+}
