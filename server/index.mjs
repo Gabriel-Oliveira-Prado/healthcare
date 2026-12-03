@@ -4,6 +4,7 @@ import { randomBytes, randomInt, scrypt as scryptCallback, timingSafeEqual } fro
 import { promisify } from 'node:util'
 import { dirname, resolve, sep, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sendEmail } from './email.mjs'
 
 const scrypt = promisify(scryptCallback)
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -88,21 +89,12 @@ function sameOrigin(request) {
 }
 function escapeHtml(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;') }
 async function sendRecoveryEmail(user, code) {
-  const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.EMAIL_FROM
-  if (!apiKey || !from) throw new Error('E-mail não configurado no servidor (RESEND_API_KEY e EMAIL_FROM).')
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from,
-      to: [user.email],
-      subject: 'Código para redefinir sua senha - Healthcare',
-      text: `Olá, ${user.name}. Seu código de recuperação é ${code}. Ele expira em 15 minutos e só pode ser usado uma vez. Se você não solicitou a troca, ignore este e-mail.`,
-      html: `<p>Olá, ${escapeHtml(user.name)}.</p><p>Seu código de recuperação do Healthcare é:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>Ele expira em 15 minutos e só pode ser usado uma vez. Se você não solicitou a troca, ignore este e-mail.</p>`,
-    }),
+  await sendEmail({
+    to: user.email,
+    subject: 'Código para redefinir sua senha - Healthcare',
+    text: `Olá, ${user.name}. Seu código de recuperação é ${code}. Ele expira em 15 minutos e só pode ser usado uma vez. Se você não solicitou a troca, ignore este e-mail.`,
+    html: `<p>Olá, ${escapeHtml(user.name)}.</p><p>Seu código de recuperação do Healthcare é:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>Ele expira em 15 minutos e só pode ser usado uma vez. Se você não solicitou a troca, ignore este e-mail.</p>`,
   })
-  if (!response.ok) throw new Error(`Falha no serviço de e-mail: HTTP ${response.status}`)
 }
 async function api(request, response, path) {
   if (request.method === 'GET' && path === '/api/me') {

@@ -10,6 +10,7 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:api": "node --test server/auth.test.mjs",
+    "test:email": "node server/email-test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

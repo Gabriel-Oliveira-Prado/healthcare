@@ -62,6 +62,16 @@ Use como `EMAIL_FROM` um remetente permitido pelo domínio verificado no Resend.
 
 O endpoint de recuperação responde da mesma forma para e-mails cadastrados e não cadastrados, para não revelar quais contas existem. Se o endereço estiver cadastrado, o código é enviado por e-mail. Confira também a pasta de spam.
 
+Para testar o envio diretamente para um endereço controlado por você, configure
+`.env` e execute:
+
+```bash
+npm run test:email -- pessoa@exemplo.com
+```
+
+O comando confirma que o Resend aceitou a mensagem; confira a caixa de entrada
+e spam para confirmar a entrega.
+
 ## Endpoints da API
 
 | Método | Endpoint | Finalidade |
@@ -84,6 +94,8 @@ npm run test:api
 npm test
 npm run build
 ```
+
+O teste da API usa um Resend local simulado; ele não envia mensagens reais.
 
 ## Integrantes
 
