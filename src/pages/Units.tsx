@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { LatLngTuple } from 'leaflet'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Map as LeafletMap, LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import fortalezaUnits from '../data/fortalezaUnits.json'
@@ -8,6 +8,7 @@ type Category = 'health' | 'pharmacy' | 'hospital'
 type Filter = 'all' | Category
 type Place = { id: string, name: string, lat: number, lon: number, category: Category }
 type OsmElement = { type: string, id: number, lat?: number, lon?: number, center?: { lat: number, lon: number }, tags?: Record<string, string> }
+type MapView = { center: LatLngTuple, bounds: [number, number, number, number] }
 
 const initialCenter: LatLngTuple = [-3.7305, -38.5218]
 const categories: { key: Filter, label: string }[] = [
@@ -40,9 +41,26 @@ function colorOf(category: Category) {
   return category === 'hospital' ? '#638bb0' : category === 'pharmacy' ? '#df8260' : '#3f9477'
 }
 
-function MapWatcher({ onMove }: { onMove: (center: LatLngTuple) => void }) {
-  useMapEvents({ moveend(event) { const center = event.target.getCenter(); onMove([center.lat, center.lng]) } })
+function readMapView(map: LeafletMap): MapView {
+  const center = map.getCenter()
+  const bounds = map.getBounds()
+  return {
+    center: [center.lat, center.lng],
+    bounds: [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()],
+  }
+}
+
+function MapWatcher({ onMove }: { onMove: (view: MapView) => void }) {
+  const map = useMap()
+  useMapEvents({ moveend() { onMove(readMapView(map)) } })
+  useEffect(() => { onMove(readMapView(map)) }, [map, onMove])
   return null
+}
+
+function containsPosition(bounds: MapView['bounds'], lat: number, lon: number) {
+  const [south, west, north, east] = bounds
+  const withinLongitude = west <= east ? lon >= west && lon <= east : lon >= west || lon <= east
+  return lat >= south && lat <= north && withinLongitude
 }
 
 function FocusPlace({ place }: { place: Place | null }) {
@@ -52,8 +70,8 @@ function FocusPlace({ place }: { place: Place | null }) {
 }
 
 export default function Units() {
-  const [viewCenter, setViewCenter] = useState<LatLngTuple>(initialCenter)
-  const [searchCenter, setSearchCenter] = useState<LatLngTuple>(initialCenter)
+  const [mapView, setMapView] = useState<MapView | null>(null)
+  const [searchArea, setSearchArea] = useState<MapView | null>(null)
   const [requestId, setRequestId] = useState(0)
   const [places, setPlaces] = useState<Place[]>([])
   const [nameQuery, setNameQuery] = useState('')
@@ -61,12 +79,24 @@ export default function Units() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const initialSearchStarted = useRef(false)
+  const updateMapView = useCallback((view: MapView) => {
+    setMapView(view)
+    if (!initialSearchStarted.current) {
+      initialSearchStarted.current = true
+      setSearchArea(view)
+    }
+  }, [])
 
   useEffect(() => {
+    const area = searchArea
+    if (!area) return
     let disposed = false
     let activeController: AbortController | null = null
-    const [lat, lon] = searchCenter
-    const query = `[out:json][timeout:20];(nwr["amenity"~"^(hospital|pharmacy|clinic|doctors)$"](around:4000,${lat},${lon});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](around:4000,${lat},${lon}););out center 80;`
+    const [lat, lon] = area.center
+    const bounds = area.bounds
+    const boundingBox = bounds.map(coordinate => coordinate.toFixed(5)).join(',')
+    const query = `[out:json][timeout:20];(nwr["amenity"~"^(hospital|pharmacy|clinic|doctors)$"](${boundingBox});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](${boundingBox}););out center 80;`
     setLoading(true)
     setError(false)
     setPlaces([])
@@ -99,6 +129,7 @@ export default function Units() {
         const latitude = element.lat ?? element.center?.lat
         const longitude = element.lon ?? element.center?.lon
         if (!name || latitude === undefined || longitude === undefined) continue
+        if (!containsPosition(bounds, latitude, longitude)) continue
         const id = `${element.type}/${element.id}`
         unique.set(id, { id, name, lat: latitude, lon: longitude, category: categoryOf(element.tags ?? {}) })
       }
@@ -111,20 +142,22 @@ export default function Units() {
 
     void loadPlaces()
     return () => { disposed = true; activeController?.abort() }
-  }, [searchCenter, requestId])
+  }, [searchArea, requestId])
 
+  const searchCenter = searchArea?.center ?? initialCenter
   const nearInitialCenter = Math.abs(searchCenter[0] - initialCenter[0]) < 0.01 && Math.abs(searchCenter[1] - initialCenter[1]) < 0.01
   const usingSnapshot = (loading || error) && nearInitialCenter
   const source = usingSnapshot ? localPlaces : places
   const query = searchable(nameQuery.trim())
   const visiblePlaces = source.filter(place =>
+    (!searchArea || containsPosition(searchArea.bounds, place.lat, place.lon)) &&
     (filter === 'all' || place.category === filter) && searchable(place.name).includes(query)
   )
 
   return <div className="portal-page">
     <div className="portal-page-heading"><span className="portal-eyebrow">PERTO DE VOCÊ</span><h1>Encontre serviços de saúde</h1><p>Explore unidades de saúde, farmácias e hospitais no mapa.</p></div>
-    <div className="units-toolbar"><div className="units-filters" aria-label="Filtrar locais">{categories.map(category => <button key={category.key} type="button" className={filter === category.key ? 'selected' : ''} aria-pressed={filter === category.key} onClick={() => setFilter(category.key)}>{category.label}</button>)}</div><button type="button" className="btn portal-primary-button" onClick={() => { setSearchCenter([...viewCenter]); setRequestId(value => value + 1) }}><i className="bi bi-search" aria-hidden="true" /> Buscar nesta área</button></div>
-    <div className="portal-panel real-map-panel"><div className="row g-0"><div className="col-lg-8"><MapContainer center={initialCenter} zoom={13} scrollWheelZoom={false} className="real-map"><TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' /><MapWatcher onMove={setViewCenter} /><FocusPlace place={selectedPlace} />{visiblePlaces.map(place => <CircleMarker key={place.id} center={[place.lat, place.lon]} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: colorOf(place.category), fillOpacity: 1 }}><Popup><strong>{place.name}</strong><br />{categoryLabel(place.category)}</Popup></CircleMarker>)}</MapContainer></div><div className="col-lg-4"><div className="real-map-list"><div className="real-map-list-heading"><h2>Locais encontrados</h2><span>OpenStreetMap</span></div>
+    <div className="units-toolbar"><div className="units-filters" aria-label="Filtrar locais">{categories.map(category => <button key={category.key} type="button" className={filter === category.key ? 'selected' : ''} aria-pressed={filter === category.key} onClick={() => setFilter(category.key)}>{category.label}</button>)}</div><button type="button" className="btn portal-primary-button" disabled={!mapView} onClick={() => { if (!mapView) return; setSearchArea(mapView); setRequestId(value => value + 1) }}><i className="bi bi-search" aria-hidden="true" /> Buscar nesta área</button></div>
+    <div className="portal-panel real-map-panel"><div className="row g-0"><div className="col-lg-8"><MapContainer center={initialCenter} zoom={13} scrollWheelZoom={false} className="real-map"><TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' /><MapWatcher onMove={updateMapView} /><FocusPlace place={selectedPlace} />{visiblePlaces.map(place => <CircleMarker key={place.id} center={[place.lat, place.lon]} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: colorOf(place.category), fillOpacity: 1 }}><Popup><strong>{place.name}</strong><br />{categoryLabel(place.category)}</Popup></CircleMarker>)}</MapContainer></div><div className="col-lg-4"><div className="real-map-list"><div className="real-map-list-heading"><h2>Locais encontrados</h2><span>OpenStreetMap</span></div>
       <div className="px-3 py-2">
         <label className="form-label small mb-1" htmlFor="unit-search">Pesquisar pelo nome</label>
         <input type="search" id="unit-search" className="form-control form-control-sm" value={nameQuery} onChange={event => setNameQuery(event.target.value)} />
