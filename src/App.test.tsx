@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event'
 import App from './App'
 import { setLoginRedirect } from './router'
 
-const go = (hash: string) => act(() => { window.location.hash = hash })
+const go = (hash: string) => act(() => {
+  window.location.hash = hash
+  window.dispatchEvent(new PopStateEvent('popstate'))
+})
 const hashIs = (value: string) => waitFor(() => expect(window.location.hash).toBe(value))
 
 beforeEach(() => {
