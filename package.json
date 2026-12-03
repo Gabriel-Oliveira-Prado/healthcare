@@ -1,7 +1,7 @@
 {
   "name": "healthcare",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k \"node --env-file-if-exists=.env --watch server/index.mjs\" \"vite\"",
