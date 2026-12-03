@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
 import { readFile, rm, mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -8,8 +9,26 @@ import { resolve, join } from 'node:path'
 test('cadastro, login, sessão, logoff e endpoints de recuperação', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'healthcare-test-'))
   const dataFile = join(directory, 'users.json')
+  const sentEmails = []
+  const mailServer = createServer(async (request, response) => {
+    let body = ''
+    for await (const chunk of request) body += chunk
+    sentEmails.push({ headers: request.headers, data: JSON.parse(body) })
+    response.writeHead(200, { 'Content-Type': 'application/json' })
+    response.end(JSON.stringify({ id: 'test-email-id' }))
+  })
+  await new Promise(resolveMail => mailServer.listen(0, '127.0.0.1', resolveMail))
+  const mailPort = mailServer.address().port
   const child = spawn(process.execPath, [resolve('server/index.mjs')], {
-    env: { ...process.env, PORT: '0', HEALTHCARE_DATA_FILE: dataFile, RESEND_API_KEY: '', EMAIL_FROM: '' },
+    env: {
+      ...process.env,
+      NODE_ENV: 'test',
+      PORT: '0',
+      HEALTHCARE_DATA_FILE: dataFile,
+      RESEND_API_KEY: 're_test_key',
+      EMAIL_FROM: 'Healthcare <noreply@example.com>',
+      RESEND_API_URL: `http://127.0.0.1:${mailPort}/emails`,
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   try {
@@ -50,11 +69,18 @@ test('cadastro, login, sessão, logoff e endpoints de recuperação', async () =
     assert.equal((await request('/api/me', undefined, login.cookie)).status, 401)
 
     assert.equal((await request('/api/forgot-password', { email: 'inexistente@exemplo.com' })).status, 200)
-    const demo = await request('/api/forgot-password', { email: 'teste@exemplo.com' })
-    assert.equal(demo.status, 200)
-    assert.match(demo.data.demoCode, /^\d{6}$/)
-    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code: '000000', newPassword: 'nova-senha-456' })).status, 400)
-    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code: demo.data.demoCode, newPassword: 'nova-senha-456' })).status, 200)
+    assert.equal(sentEmails.length, 0)
+    const requested = await request('/api/forgot-password', { email: 'teste@exemplo.com' })
+    assert.equal(requested.status, 200)
+    assert.equal(requested.data.demoCode, undefined)
+    assert.equal(sentEmails.length, 1)
+    assert.equal(sentEmails[0].headers.authorization, 'Bearer re_test_key')
+    assert.equal(sentEmails[0].data.from, 'Healthcare <noreply@example.com>')
+    assert.deepEqual(sentEmails[0].data.to, ['teste@exemplo.com'])
+    const code = sentEmails[0].data.text.match(/\b\d{6}\b/)[0]
+    const wrongCode = code === '000000' ? '000001' : '000000'
+    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code: wrongCode, newPassword: 'nova-senha-456' })).status, 400)
+    assert.equal((await request('/api/reset-password', { email: 'teste@exemplo.com', code, newPassword: 'nova-senha-456' })).status, 200)
     assert.equal((await request('/api/me', undefined, login.cookie)).status, 401)
     assert.equal((await request('/api/login', { email: 'teste@exemplo.com', password: 'nova-senha-456' })).status, 200)
 
@@ -62,6 +88,7 @@ test('cadastro, login, sessão, logoff e endpoints de recuperação', async () =
     assert.equal(stored.includes('senha-segura-123'), false)
   } finally {
     child.kill()
+    await new Promise(resolveClose => mailServer.close(resolveClose))
     await rm(directory, { recursive: true, force: true })
   }
 })
