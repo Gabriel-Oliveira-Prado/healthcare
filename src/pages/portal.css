@@ -81,3 +81,107 @@
 @media (max-width: 991px) { .portal-topbar { height: 68px; padding: 0 22px; } .portal-topbar .brand img { width: 170px; height: auto; } .portal-main { padding: 24px 22px 55px; } .real-map-list { height: 320px; border-top: 1px solid var(--line); border-left: 0; } }
 @media (max-width: 640px) { .home-hero img { height: auto; } .home-hero .hero-action { bottom: 6%; left: 7%; } .portal-section-heading { margin-top: 34px; } }
 @media (max-width: 575px) { .portal-topbar { padding: 0 17px; } .portal-topbar .brand img { width: 155px; } .portal-main { padding: 18px 16px 46px; } .portal-page-heading { margin-bottom: 20px; } .appointment-page-panel { padding: 20px; } .panel-actions, .units-toolbar { align-items: stretch; flex-direction: column; } .panel-actions .btn, .units-toolbar .btn { width: 100%; } .appointment-steps { gap: 5px; } .appointment-steps span { padding: 6px 9px; font-size: 10px; } .real-map { height: 380px; } .portal-footer { padding: 18px 16px; } }
+
+
+/* Ajustes de responsividade */
+.portal-shell,
+.portal-workspace,
+.portal-main { min-width: 0; }
+
+.portal-main img,
+.portal-main svg,
+.portal-main iframe { max-width: 100%; }
+
+.portal-mobile-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+
+.portal-mobile-nav a { white-space: nowrap; }
+
+.service-card { overflow-wrap: anywhere; }
+.appointment-page-panel { width: 100%; }
+.appointment-page-panel form,
+.appointment-page-panel .row { min-width: 0; }
+
+.real-map-panel,
+.real-map-panel > .row,
+.real-map-panel [class*="col-"] { min-width: 0; }
+
+.real-map { min-height: 320px; }
+.real-map-list { min-width: 0; }
+.real-map-results { min-height: 0; }
+
+@media (max-width: 991.98px) {
+  .portal-sidebar { display: none; }
+  .portal-topbar { position: sticky; top: 0; z-index: 500; }
+  .portal-mobile-nav { position: sticky; top: 68px; z-index: 499; }
+  .portal-main { max-width: none; }
+}
+
+@media (max-width: 767.98px) {
+  .portal-topbar { height: 62px; padding-inline: 18px; }
+  .portal-topbar .brand img { width: 150px; }
+  .portal-mobile-nav { top: 62px; padding: 9px 14px; gap: 7px; }
+  .portal-mobile-nav a { padding: 8px 11px; font-size: 11px; }
+  .portal-main { padding: 22px 18px 42px; }
+  .portal-page-heading h1,
+  .portal-section-heading h1 { font-size: clamp(25px, 6vw, 32px); letter-spacing: -0.8px; }
+  .portal-page-heading p,
+  .portal-section-heading p { font-size: 13px; line-height: 1.55; }
+  .portal-section-heading { margin: 32px 0 18px; }
+  .home-hero { border-radius: 13px; }
+  .home-hero img { width: 100%; height: auto; min-height: 190px; object-fit: cover; }
+  .home-hero .hero-action { bottom: 7%; left: 6%; min-height: 38px; gap: 8px; padding: 8px 12px; font-size: 10px; }
+  .service-card { min-height: 155px; padding: 18px; }
+  .service-icon { margin-bottom: 13px; }
+  .appointment-page-panel { padding: 22px; }
+  .appointment-steps { flex-wrap: wrap; }
+  .panel-actions { align-items: stretch; flex-direction: column; }
+  .panel-actions .portal-primary-button { width: 100%; }
+  .units-toolbar { align-items: stretch; flex-direction: column; }
+  .units-filters { gap: 7px; }
+  .units-filters button { flex: 1 1 auto; }
+  .units-toolbar > .portal-primary-button { width: 100%; }
+  .real-map { height: 390px; min-height: 300px; }
+  .real-map-list { height: 300px; }
+  .portal-footer { padding: 18px; }
+}
+
+@media (max-width: 575.98px) {
+  .portal-topbar { padding-inline: 14px; }
+  .portal-topbar .brand img { width: 138px; }
+  .portal-mobile-nav { padding-inline: 12px; }
+  .portal-main { padding: 19px 14px 36px; }
+  .portal-page-heading { margin-bottom: 19px; }
+  .portal-page-heading h1,
+  .portal-section-heading h1 { font-size: 26px; }
+  .home-hero { margin-inline: -2px; }
+  .home-hero img { min-height: 175px; }
+  .home-hero .hero-action { bottom: 6%; left: 5%; min-height: 34px; padding: 7px 10px; font-size: 9px; }
+  .service-card { min-height: 145px; padding: 16px; }
+  .service-card strong { font-size: 13px; }
+  .service-card > span:not(.service-icon) { font-size: 11px; }
+  .appointment-page-panel { padding: 17px; border-radius: 10px; }
+  .panel-title { align-items: flex-start; gap: 10px; }
+  .panel-title h2 { font-size: 15px; }
+  .appointment-steps { gap: 6px; padding-bottom: 14px; }
+  .appointment-steps span { padding: 6px 8px; font-size: 10px; }
+  .units-filters button { padding: 8px 10px; font-size: 10px; }
+  .real-map { height: 340px; }
+  .real-map-list { height: 280px; }
+  .real-map-list-heading { padding: 15px; }
+  .real-map-result { padding: 13px 14px; }
+  .map-source-note { font-size: 10px; }
+}
+
+@media (max-width: 360px) {
+  .portal-main { padding-inline: 11px; }
+  .portal-topbar .brand img { width: 126px; }
+  .home-hero .hero-action { font-size: 8px; }
+  .appointment-page-panel { padding: 14px; }
+  .units-filters button { flex-basis: calc(50% - 7px); }
+}
