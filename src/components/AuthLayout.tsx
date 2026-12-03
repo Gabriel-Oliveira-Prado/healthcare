@@ -25,6 +25,12 @@ export default function AuthLayout({
           <div className="d-lg-none mobile-brand">
             <Brand />
           </div>
+          <div className="auth-mobile-illustration d-lg-none">
+            <img
+              src="/images/healthcare-login-illustration.png"
+              alt="Médica conversando com paciente em um consultório"
+            />
+          </div>
           <div className="auth-content d-flex align-items-center flex-grow-1">
             <div className="auth-form-wrap">
               <p className="eyebrow">{eyebrow}</p>
