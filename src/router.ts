@@ -8,9 +8,3 @@ export const setLoginRedirect = (route: PortalSection | null) => {
 }
 
 export const getLoginRedirect = () => loginRedirect
-
-export function takeLoginRedirect() {
-  const route = loginRedirect
-  loginRedirect = null
-  return route
-}

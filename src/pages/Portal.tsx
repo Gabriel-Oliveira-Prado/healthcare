@@ -31,7 +31,7 @@ const screens = {
 export default function Portal({ page }: { page: PortalSection }) {
   const Screen = screens[page]
   return <div className="portal-shell">
-    <a className="portal-skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
+    <a className="portal-skip-link" href="#conteudo-principal" onClick={event => { event.preventDefault(); document.getElementById('conteudo-principal')?.focus() }}>Ir para o conteúdo</a>
     <aside className="portal-sidebar d-none d-lg-flex flex-column" aria-label="Menu do portal">
       <Brand light className="portal-sidebar-brand" />
       <p className="portal-sidebar-caption">PORTAL DE SAÚDE</p>
