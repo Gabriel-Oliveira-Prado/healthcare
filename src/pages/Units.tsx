@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import fortalezaUnits from '../data/fortalezaUnits.json'
 
 type Category = 'health' | 'pharmacy' | 'hospital'
 type Filter = 'all' | Category
@@ -15,6 +16,15 @@ const categories: { key: Filter, label: string }[] = [
   { key: 'pharmacy', label: 'Farmácias' },
   { key: 'hospital', label: 'Hospitais' },
 ]
+
+const localPlaces: Place[] = fortalezaUnits.map(place => ({
+  ...place,
+  category: place.category === 'hospital' || place.category === 'pharmacy' ? place.category : 'health',
+}))
+
+function searchable(text: string) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
+}
 
 function categoryOf(tags: Record<string, string>): Category {
   if (tags.amenity === 'hospital' || tags.healthcare === 'hospital') return 'hospital'
@@ -46,6 +56,7 @@ export default function Units() {
   const [searchCenter, setSearchCenter] = useState<LatLngTuple>(initialCenter)
   const [requestId, setRequestId] = useState(0)
   const [places, setPlaces] = useState<Place[]>([])
+  const [nameQuery, setNameQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [loading, setLoading] = useState(true)
@@ -70,7 +81,9 @@ export default function Units() {
         try {
           const response = await fetch(endpoint, { method: 'POST', body: new URLSearchParams({ data: query }), signal: controller.signal })
           if (!response.ok) throw new Error(`Overpass: ${response.status}`)
-          data = await response.json() as { elements: OsmElement[] }
+          const result = await response.json()
+          if (!Array.isArray(result?.elements) || result.remark) throw new Error('Consulta incompleta')
+          data = result
           window.clearTimeout(timeout)
           break
         } catch {
@@ -100,12 +113,36 @@ export default function Units() {
     return () => { disposed = true; activeController?.abort() }
   }, [searchCenter, requestId])
 
-  const visiblePlaces = places.filter(place => filter === 'all' || place.category === filter)
+  const nearInitialCenter = Math.abs(searchCenter[0] - initialCenter[0]) < 0.01 && Math.abs(searchCenter[1] - initialCenter[1]) < 0.01
+  const usingSnapshot = (loading || error) && nearInitialCenter
+  const source = usingSnapshot ? localPlaces : places
+  const query = searchable(nameQuery.trim())
+  const visiblePlaces = source.filter(place =>
+    (filter === 'all' || place.category === filter) && searchable(place.name).includes(query)
+  )
 
   return <div className="portal-page">
     <div className="portal-page-heading"><span className="portal-eyebrow">PERTO DE VOCÊ</span><h1>Encontre serviços de saúde</h1><p>Explore unidades de saúde, farmácias e hospitais no mapa.</p></div>
-    <div className="units-toolbar"><div className="units-filters" aria-label="Filtrar locais">{categories.map(category => <button key={category.key} type="button" className={filter === category.key ? 'selected' : ''} onClick={() => setFilter(category.key)}>{category.label}</button>)}</div><button type="button" className="btn portal-primary-button" onClick={() => { setSearchCenter([...viewCenter]); setRequestId(value => value + 1) }}><i className="bi bi-search" aria-hidden="true" /> Buscar nesta área</button></div>
-    <div className="portal-panel real-map-panel"><div className="row g-0"><div className="col-lg-8"><MapContainer center={initialCenter} zoom={13} scrollWheelZoom={false} className="real-map"><TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' /><MapWatcher onMove={setViewCenter} /><FocusPlace place={selectedPlace} />{visiblePlaces.map(place => <CircleMarker key={place.id} center={[place.lat, place.lon]} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: colorOf(place.category), fillOpacity: 1 }}><Popup><strong>{place.name}</strong><br />{categoryLabel(place.category)}</Popup></CircleMarker>)}</MapContainer></div><div className="col-lg-4"><div className="real-map-list"><div className="real-map-list-heading"><h2>Locais encontrados</h2><span>OpenStreetMap</span></div>{loading ? <p className="map-message">Buscando serviços nesta área...</p> : error ? <p className="map-message">Não foi possível carregar os locais agora. O mapa continua disponível.</p> : visiblePlaces.length === 0 ? <p className="map-message">Nenhum local encontrado nesta área. Arraste o mapa e busque novamente.</p> : <div className="real-map-results">{visiblePlaces.slice(0, 10).map(place => <button key={place.id} type="button" className="real-map-result" onClick={() => setSelectedPlace(place)}><span className="result-dot" style={{ background: colorOf(place.category) }} /><span><strong>{place.name}</strong><small>{categoryLabel(place.category)}</small></span><i className="bi bi-chevron-right" aria-hidden="true" /></button>)}</div>}</div></div></div></div>
-    <p className="map-source-note">Mapa iniciado em Fortaleza (exemplo). Arraste para outra região e clique em “Buscar nesta área”. Os dados vêm do OpenStreetMap e podem estar incompletos ou desatualizados.</p>
+    <div className="units-toolbar"><div className="units-filters" aria-label="Filtrar locais">{categories.map(category => <button key={category.key} type="button" className={filter === category.key ? 'selected' : ''} aria-pressed={filter === category.key} onClick={() => setFilter(category.key)}>{category.label}</button>)}</div><button type="button" className="btn portal-primary-button" onClick={() => { setSearchCenter([...viewCenter]); setRequestId(value => value + 1) }}><i className="bi bi-search" aria-hidden="true" /> Buscar nesta área</button></div>
+    <div className="portal-panel real-map-panel"><div className="row g-0"><div className="col-lg-8"><MapContainer center={initialCenter} zoom={13} scrollWheelZoom={false} className="real-map"><TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' /><MapWatcher onMove={setViewCenter} /><FocusPlace place={selectedPlace} />{visiblePlaces.map(place => <CircleMarker key={place.id} center={[place.lat, place.lon]} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: colorOf(place.category), fillOpacity: 1 }}><Popup><strong>{place.name}</strong><br />{categoryLabel(place.category)}</Popup></CircleMarker>)}</MapContainer></div><div className="col-lg-4"><div className="real-map-list"><div className="real-map-list-heading"><h2>Locais encontrados</h2><span>OpenStreetMap</span></div>
+      <div className="px-3 py-2">
+        <label className="form-label small mb-1" htmlFor="unit-search">Pesquisar pelo nome</label>
+        <input type="search" id="unit-search" className="form-control form-control-sm" value={nameQuery} onChange={event => setNameQuery(event.target.value)} />
+      </div>
+      {usingSnapshot && <p className="small px-3 mb-2" role="status">
+        {loading ? 'Consultando o mapa ao vivo.' : 'Consulta ao vivo indisponível.'} Exibindo uma seleção salva de Fortaleza.
+      </p>}
+      {!usingSnapshot && loading ? <p className="map-message">Buscando serviços nesta área...</p> :
+        !usingSnapshot && error ? <p className="map-message" role="alert">Não foi possível carregar os locais agora. Tente buscar nesta área novamente.</p> :
+        visiblePlaces.length === 0 ? <p className="map-message">Nenhum local corresponde à busca. Altere o nome, o filtro ou a área do mapa.</p> :
+        <div className="real-map-results">{visiblePlaces.slice(0, 10).map(place =>
+          <button key={place.id} type="button" className="real-map-result" onClick={() => setSelectedPlace(place)}>
+            <span className="result-dot" style={{ background: colorOf(place.category) }} />
+            <span><strong>{place.name}</strong><small>{categoryLabel(place.category)}</small></span>
+            <i className="bi bi-chevron-right" aria-hidden="true" />
+          </button>
+        )}</div>}
+      </div></div></div></div>
+    <p className="map-source-note">Mapa iniciado em Fortaleza (exemplo). Arraste para outra região e clique em “Buscar nesta área”. Os dados ao vivo e a seleção local são do <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap e colaboradores</a> e podem estar incompletos ou desatualizados.</p>
   </div>
 }

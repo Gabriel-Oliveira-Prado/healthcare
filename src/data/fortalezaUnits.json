@@ -1,0 +1,51 @@
+[
+  {
+    "id": "node/11184346098",
+    "name": "Pague Menos",
+    "category": "pharmacy",
+    "lat": -3.728299,
+    "lon": -38.52777
+  },
+  {
+    "id": "node/12580577282",
+    "name": "Farmácia Gota Mais",
+    "category": "pharmacy",
+    "lat": -3.728368,
+    "lon": -38.527532
+  },
+  {
+    "id": "way/695022014",
+    "name": "Unimed Medlar",
+    "category": "health",
+    "lat": -3.731468,
+    "lon": -38.521141
+  },
+  {
+    "id": "way/966263460",
+    "name": "Posto de Saúde Paulo Marcelo Rodrigues",
+    "category": "health",
+    "lat": -3.729429,
+    "lon": -38.522191
+  },
+  {
+    "id": "node/11065943946",
+    "name": "Pronutrir",
+    "category": "health",
+    "lat": -3.738831,
+    "lon": -38.517205
+  },
+  {
+    "id": "way/1166168258",
+    "name": "Hapclínica Joaquim Távora",
+    "category": "health",
+    "lat": -3.739649,
+    "lon": -38.521621
+  },
+  {
+    "id": "way/1170436199",
+    "name": "Hospital da Criança",
+    "category": "hospital",
+    "lat": -3.7362,
+    "lon": -38.522073
+  }
+]
